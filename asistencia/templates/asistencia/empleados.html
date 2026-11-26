@@ -1,138 +1,144 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Registro de Trabajadores</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
-</head>
-<body class="bg-body-tertiary min-vh-100">
+{% extends 'asistencia/base.html' %}
 
-    <!-- Navbar -->
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm mb-4">
-        <div class="container-fluid px-4">
-            <a class="navbar-brand fw-bold" href="{% url 'registrar_empleado' %}"><i class="bi bi-people-fill me-2"></i>Gestión de Personal</a>
-            <div class="navbar-nav ms-auto align-items-lg-center gap-2">
-                <a class="nav-link" href="{% url 'registrar_checada' %}"><i class="bi bi-clock me-1"></i>Ir al Checador</a>
-                <form method="POST" action="{% url 'logout' %}" class="d-inline">
+{% block title %}Empleados - Sistema Checador{% endblock %}
+
+{% block content %}
+<div class="row mb-3">
+    <div class="col">
+        <h3 class="fw-bold mb-1">Empleados</h3>
+        <p class="text-muted">Plantilla de trabajadores registrados con su departamento y turno asignado.</p>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Formulario -->
+    <div class="col-md-5">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-primary text-white py-2">
+                <span class="fw-semibold">Registrar Empleado</span>
+            </div>
+            <div class="card-body">
+                <form method="POST">
                     {% csrf_token %}
-                    <button type="submit" class="btn btn-outline-light btn-sm rounded-pill px-3">
-                        <i class="bi bi-box-arrow-right me-1"></i>Cerrar Sesión
+
+                    <p class="text-muted small mb-3">El número de empleado se asigna automáticamente al guardar.</p>
+
+                    <div class="row">
+                        <div class="col-6 mb-3">
+                            <label class="form-label" for="{{ form.nombres.id_for_label }}">
+                                {{ form.nombres.label }}
+                            </label>
+                            {{ form.nombres }}
+                            {% for error in form.nombres.errors %}
+                                <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        <div class="col-6 mb-3">
+                            <label class="form-label" for="{{ form.apellidos.id_for_label }}">
+                                {{ form.apellidos.label }}
+                            </label>
+                            {{ form.apellidos }}
+                            {% for error in form.apellidos.errors %}
+                                <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label" for="{{ form.curp.id_for_label }}">
+                            {{ form.curp.label }}
+                        </label>
+                        {{ form.curp }}
+                        {% for error in form.curp.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="row">
+                        <div class="col-6 mb-3">
+                            <label class="form-label" for="{{ form.id_departamento.id_for_label }}">
+                                {{ form.id_departamento.label }}
+                            </label>
+                            {{ form.id_departamento }}
+                            {% for error in form.id_departamento.errors %}
+                                <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        <div class="col-6 mb-3">
+                            <label class="form-label" for="{{ form.id_horario.id_for_label }}">
+                                {{ form.id_horario.label }}
+                            </label>
+                            {{ form.id_horario }}
+                            {% for error in form.id_horario.errors %}
+                                <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="form-check form-switch mb-3">
+                        {{ form.activo }}
+                        <label class="form-check-label" for="{{ form.activo.id_for_label }}">
+                            {{ form.activo.label }}
+                        </label>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100">
+                        Guardar Empleado
                     </button>
                 </form>
             </div>
         </div>
-    </nav>
-
-    <div class="container">
-        <div class="row g-4">
-            
-            <!-- Columna Izquierda: Formulario -->
-            <div class="col-lg-5">
-                <div class="card border-0 shadow-lg rounded-4">
-                    <div class="card-header bg-success text-white py-3 rounded-top-4">
-                        <h4 class="mb-0"><i class="bi bi-person-plus-fill me-2"></i>Alta de Trabajador</h4>
-                    </div>
-                    <div class="card-body p-4">
-                        
-                        {% if messages %}
-                            {% for message in messages %}
-                                <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
-                                    <i class="bi bi-check-circle-fill me-2"></i>{{ message }}
-                                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                                </div>
-                            {% endfor %}
-                        {% endif %}
-
-                        <form method="POST">
-                            {% csrf_token %}
-                            
-                            <div class="mb-3">
-                                <label class="form-label fw-semibold text-muted">Nombre Completo</label>
-                                {{ form.nombre }}
-                            </div>
-
-                            <div class="row">
-                                <div class="col-md-6 mb-3">
-                                    <label class="form-label fw-semibold text-muted">RFC</label>
-                                    {{ form.rfc }}
-                                </div>
-                                <div class="col-md-6 mb-3">
-                                    <label class="form-label fw-semibold text-muted">CURP</label>
-                                    {{ form.curp }}
-                                </div>
-                            </div>
-
-                            <div class="mb-3">
-                                <label class="form-label fw-semibold text-muted">Sucursal</label>
-                                {{ form.sucursal }}
-                            </div>
-
-                            <div class="form-check form-switch mb-4">
-                                {{ form.activo }}
-                                <label class="form-check-label fw-semibold" for="{{ form.activo.id_for_label }}">Empleado Activo</label>
-                            </div>
-
-                            <div class="d-grid">
-                                <button type="submit" class="btn btn-success btn-lg rounded-pill fw-bold shadow-sm">
-                                    <i class="bi bi-save me-2"></i>Guardar Trabajador
-                                </button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Columna Derecha: Tabla de Empleados -->
-            <div class="col-lg-7">
-                <div class="card border-0 shadow-sm rounded-4 h-100">
-                    <div class="card-header bg-white py-3 border-0 rounded-top-4">
-                        <h5 class="mb-0 fw-bold text-dark"><i class="bi bi-list-ul me-2"></i>Plantilla Actual</h5>
-                    </div>
-                    <div class="card-body p-0">
-                        <div class="table-responsive">
-                            <table class="table table-hover align-middle mb-0">
-                                <thead class="table-light">
-                                    <tr>
-                                        <th class="ps-3">Nombre</th>
-                                        <th>RFC</th>
-                                        <th>Sucursal</th>
-                                        <th>Estatus</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {% for emp in empleados %}
-                                    <tr>
-                                        <td class="ps-3 fw-semibold">{{ emp.nombre }}</td>
-                                        <td class="text-muted">{{ emp.rfc }}</td>
-                                        <td>{{ emp.sucursal.nombre|default:"Sin Sucursal" }}</td>
-                                        <td>
-                                            {% if emp.activo %}
-                                                <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-2">Activo</span>
-                                            {% else %}
-                                                <span class="badge bg-danger-subtle text-danger border border-danger-subtle rounded-pill px-3 py-2">Inactivo</span>
-                                            {% endif %}
-                                        </td>
-                                    </tr>
-                                    {% empty %}
-                                    <tr>
-                                        <td colspan="4" class="text-center text-muted py-5">
-                                            <i class="bi bi-person-x fs-1 d-block mb-2"></i>
-                                            No hay trabajadores registrados aún.
-                                        </td>
-                                    </tr>
-                                    {% endfor %}
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-        </div>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-</body>
-</html>
+    <!-- Tabla -->
+    <div class="col-md-7">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white py-2 d-flex justify-content-between align-items-center">
+                <span class="fw-semibold">Lista de Empleados</span>
+                <span class="badge bg-secondary">Total: {{ empleados|length }}</span>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0 align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>No.</th>
+                                <th>Nombre</th>
+                                <th>Departamento</th>
+                                <th>Turno</th>
+                                <th class="text-center">Estatus</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for emp in empleados %}
+                            <tr>
+                                <td class="fw-bold text-muted">{{ emp.numero_empleado|default:"—" }}</td>
+                                <td>
+                                    <div class="fw-semibold">{{ emp.nombre_completo }}</div>
+                                    <small class="text-muted">{{ emp.curp }}</small>
+                                </td>
+                                <td>{{ emp.id_departamento.nombre_departamento|default:"Sin asignar" }}</td>
+                                <td>{{ emp.id_horario.nombre_turno|default:"Sin turno" }}</td>
+                                <td class="text-center">
+                                    {% if emp.activo %}
+                                        <span class="badge bg-success">Activo</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">Inactivo</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="5" class="text-center text-muted py-4">
+                                    No hay empleados registrados.
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,118 @@
+{% extends 'asistencia/base.html' %}
+
+{% block title %}Horarios y Turnos - Sistema Checador{% endblock %}
+
+{% block content %}
+<div class="row mb-3">
+    <div class="col">
+        <h3 class="fw-bold mb-1">Horarios y Turnos</h3>
+        <p class="text-muted">Horarios oficiales de entrada, salida y tolerancia de retardo.</p>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Formulario -->
+    <div class="col-md-4">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-primary text-white py-2">
+                <span class="fw-semibold">Nuevo Turno</span>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    {% csrf_token %}
+
+                    <div class="mb-3">
+                        <label class="form-label" for="{{ form.nombre_turno.id_for_label }}">
+                            Nombre del turno
+                        </label>
+                        {{ form.nombre_turno }}
+                        {% for error in form.nombre_turno.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="row">
+                        <div class="col-6 mb-3">
+                            <label class="form-label" for="{{ form.hora_entrada_oficial.id_for_label }}">
+                                Entrada
+                            </label>
+                            {{ form.hora_entrada_oficial }}
+                            {% for error in form.hora_entrada_oficial.errors %}
+                                <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        <div class="col-6 mb-3">
+                            <label class="form-label" for="{{ form.hora_salida_oficial.id_for_label }}">
+                                Salida
+                            </label>
+                            {{ form.hora_salida_oficial }}
+                            {% for error in form.hora_salida_oficial.errors %}
+                                <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label" for="{{ form.tolerancia_minutos.id_for_label }}">
+                            Tolerancia (minutos)
+                        </label>
+                        {{ form.tolerancia_minutos }}
+                        {% for error in form.tolerancia_minutos.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100">
+                        Guardar Horario
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabla -->
+    <div class="col-md-8">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white py-2 d-flex justify-content-between align-items-center">
+                <span class="fw-semibold">Turnos Registrados</span>
+                <span class="badge bg-secondary">Total: {{ horarios|length }}</span>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0 align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Turno</th>
+                                <th>Horario Oficial</th>
+                                <th>Tolerancia</th>
+                                <th class="text-center">Personal</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for h in horarios %}
+                            <tr>
+                                <td>
+                                    <div class="fw-semibold">{{ h.nombre_turno }}</div>
+                                    <small class="text-muted">ID: {{ h.id_horario }}</small>
+                                </td>
+                                <td>{{ h.hora_entrada_oficial|time:"H:i" }} - {{ h.hora_salida_oficial|time:"H:i" }}</td>
+                                <td>{{ h.tolerancia_minutos }} min</td>
+                                <td class="text-center">
+                                    <span class="badge bg-light text-dark border">{{ h.total_empleados }}</span>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="4" class="text-center text-muted py-4">
+                                    No hay horarios configurados.
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

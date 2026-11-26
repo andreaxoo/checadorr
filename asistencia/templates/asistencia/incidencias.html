@@ -1,0 +1,159 @@
+{% extends 'asistencia/base.html' %}
+
+{% block title %}Incidencias y Justificantes - Sistema Checador{% endblock %}
+
+{% block content %}
+<div class="row mb-3">
+    <div class="col">
+        <h3 class="fw-bold mb-1">Incidencias y Justificantes</h3>
+        <p class="text-muted">Registro de permisos, faltas justificadas, retardos y vacaciones.</p>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Formulario -->
+    <div class="col-md-5">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-primary text-white py-2">
+                <span class="fw-semibold">Nueva Incidencia / Justificante</span>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger py-2 small">
+                            {% for error in form.non_field_errors %}
+                                <div>{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+                    <div class="mb-3">
+                        <label class="form-label" for="{{ form.id_empleado.id_for_label }}">
+                            {{ form.id_empleado.label }}
+                        </label>
+                        {{ form.id_empleado }}
+                        {% for error in form.id_empleado.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label" for="{{ form.tipo_incidencia.id_for_label }}">
+                            {{ form.tipo_incidencia.label }}
+                        </label>
+                        {{ form.tipo_incidencia }}
+                        {% for error in form.tipo_incidencia.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="row">
+                        <div class="col-6 mb-3">
+                            <label class="form-label" for="{{ form.fecha_inicio.id_for_label }}">
+                                {{ form.fecha_inicio.label }}
+                            </label>
+                            {{ form.fecha_inicio }}
+                            {% for error in form.fecha_inicio.errors %}
+                                <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        <div class="col-6 mb-3">
+                            <label class="form-label" for="{{ form.fecha_fin.id_for_label }}">
+                                {{ form.fecha_fin.label }}
+                            </label>
+                            {{ form.fecha_fin }}
+                            {% for error in form.fecha_fin.errors %}
+                                <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label" for="{{ form.estatus_aprobacion.id_for_label }}">
+                            {{ form.estatus_aprobacion.label }}
+                        </label>
+                        {{ form.estatus_aprobacion }}
+                        {% for error in form.estatus_aprobacion.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label" for="{{ form.motivo.id_for_label }}">
+                            {{ form.motivo.label }}
+                        </label>
+                        {{ form.motivo }}
+                        {% for error in form.motivo.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100">
+                        Guardar Incidencia
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabla -->
+    <div class="col-md-7">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white py-2 d-flex justify-content-between align-items-center">
+                <span class="fw-semibold">Historial de Incidencias</span>
+                <span class="badge bg-secondary">Total: {{ incidencias|length }}</span>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0 align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Empleado</th>
+                                <th>Tipo</th>
+                                <th>Fechas</th>
+                                <th class="text-center">Estatus</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for inc in incidencias %}
+                            <tr>
+                                <td>
+                                    <div class="fw-semibold">{{ inc.id_empleado.nombre_completo }}</div>
+                                    <small class="text-muted">{{ inc.id_empleado.id_departamento.nombre_departamento|default:"" }}</small>
+                                </td>
+                                <td>
+                                    <div>{{ inc.tipo_incidencia }}</div>
+                                    {% if inc.motivo %}
+                                        <small class="text-muted d-block text-truncate" style="max-width: 200px;">{{ inc.motivo }}</small>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <small class="d-block">{{ inc.fecha_inicio|date:"d/m/Y" }} al {{ inc.fecha_fin|date:"d/m/Y" }}</small>
+                                </td>
+                                <td class="text-center">
+                                    {% if inc.estatus_aprobacion == 'Aprobado' %}
+                                        <span class="badge bg-success">Aprobado</span>
+                                    {% elif inc.estatus_aprobacion == 'Pendiente' %}
+                                        <span class="badge bg-warning text-dark">Pendiente</span>
+                                    {% else %}
+                                        <span class="badge bg-danger">Rechazado</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="4" class="text-center text-muted py-4">
+                                    No hay incidencias registradas.
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,84 @@
+{% extends 'asistencia/base.html' %}
+
+{% block title %}Departamentos - Sistema Checador{% endblock %}
+
+{% block content %}
+<div class="row mb-3">
+    <div class="col">
+        <h3 class="fw-bold mb-1">Departamentos</h3>
+        <p class="text-muted">Áreas o departamentos de la empresa para asignar a los empleados.</p>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Columna Izquierda: Formulario -->
+    <div class="col-md-4">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-primary text-white py-2">
+                <span class="fw-semibold">Nuevo Departamento</span>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    {% csrf_token %}
+
+                    <div class="mb-3">
+                        <label class="form-label" for="{{ form.nombre_departamento.id_for_label }}">
+                            Nombre del departamento
+                        </label>
+                        {{ form.nombre_departamento }}
+                        {% for error in form.nombre_departamento.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100">
+                        Guardar
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Columna Derecha: Tabla -->
+    <div class="col-md-8">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white py-2 d-flex justify-content-between align-items-center">
+                <span class="fw-semibold">Lista de Departamentos</span>
+                <span class="badge bg-secondary">Total: {{ departamentos|length }}</span>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0 align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th style="width: 15%;">ID</th>
+                                <th>Nombre</th>
+                                <th class="text-center" style="width: 25%;">Empleados</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for depto in departamentos %}
+                            <tr>
+                                <td class="text-muted">#{{ depto.id_departamento }}</td>
+                                <td class="fw-medium">{{ depto.nombre_departamento }}</td>
+                                <td class="text-center">
+                                    <span class="badge bg-light text-dark border">
+                                        {{ depto.total_empleados }}
+                                    </span>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="3" class="text-center text-muted py-4">
+                                    No hay departamentos registrados.
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

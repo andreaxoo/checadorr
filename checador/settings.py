@@ -11,6 +11,19 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
 from pathlib import Path
+import os
+
+# Cargar automáticamente los binarios y DLLs de PostgreSQL en Windows
+for pg_path in [r"C:\Program Files\PostgreSQL\16\bin", r"C:\Program Files\PostgreSQL\15\bin", r"C:\Program Files\PostgreSQL\17\bin"]:
+    if os.path.exists(pg_path):
+        if pg_path not in os.environ.get("PATH", ""):
+            os.environ["PATH"] = pg_path + os.pathsep + os.environ.get("PATH", "")
+        if hasattr(os, "add_dll_directory"):
+            try:
+                os.add_dll_directory(pg_path)
+            except Exception:
+                pass
+        break
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
